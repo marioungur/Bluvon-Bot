@@ -2,30 +2,50 @@ name: Bluvon Picks diario
 
 on:
   schedule:
-    - cron: "37 9 * * *"
-  workflow_dispatch: {}
+    - cron: "20 6 * * *"
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: "Prueba: enviarlo solo a mi por privado (no al grupo)"
+        type: boolean
+        default: true
+      desde:
+        description: "Dia a analizar: 0 = hoy, 1 = manana"
+        default: "0"
 
 permissions:
   contents: write
 
+concurrency:
+  group: bluvon
+  cancel-in-progress: false
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Analizar y publicar
+      - run: pip install --quiet pillow
+      - name: Analizar y enviar
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          PRUEBA: ${{ github.event.inputs.prueba }}
+          FORZAR: ${{ github.event_name == 'workflow_dispatch' }}
+          DESDE: ${{ github.event.inputs.desde || '0' }}
         run: python bot.py
-      - name: Guardar historial de aciertos
+      - name: Guardar historial
         run: |
           git config user.name "bluvon-bot"
           git config user.email "bluvon-bot@users.noreply.github.com"
-          git add historial.json 2>/dev/null || true
-          git commit -m "Historial $(date +%F)" || echo "Sin cambios"
+          for f in historial.json ultimo_envio.txt dueno.txt; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git commit -m "Historial $(date +%F)" || exit 0
+          git pull --rebase --autostash || true
           git push
