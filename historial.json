@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "fecha": "2026-12-21",
+  "fecha_partido": "2026-12-21",
+  "match_id": 560701,
+  "mercado": "12+O15",
+  "texto": "Chelsea-Aston Villa: No hay empate + Más de 1.5 goles",
+  "prob": 0.68,
+  "tipo_pick": "pick1",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-21",
+  "fecha_partido": "2026-12-21",
+  "match_id": 567387,
+  "mercado": "X2+O15",
+  "texto": "Famalicão-Porto: Porto o empate + Más de 1.5 goles",
+  "prob": 0.676,
+  "tipo_pick": "pick2",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-21",
+  "fecha_partido": "2026-12-21",
+  "match_id": 564788,
+  "mercado": "O15+A_O05",
+  "texto": "Athletic-Real Betis: Más de 1.5 goles + Marca Real Betis",
+  "prob": 0.669,
+  "tipo_pick": "pick3",
+  "estado": "pendiente"
+ }
+]
