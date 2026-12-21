@@ -1,0 +1,54 @@
+name: Bluvon videos diarios
+
+on:
+  schedule:
+    - cron: "40 5 * * *"     # 6:40 en Madrid en invierno (7:40 en verano); los vídeos de HOY llegan sobre las 7:00
+  workflow_dispatch:
+    inputs:
+      formatos:
+        description: "Qué vídeos: duelo (o uno / combi / anime, separados por comas)"
+        default: "duelo"
+      cantidad_duelo:
+        description: "Cuántos vídeos de Duelo"
+        default: "5"
+      dia:
+        description: "Partidos de: hoy o manana"
+        default: "hoy"
+
+concurrency: bluvon-videos
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Programas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg unzip
+          pip install -q pillow numpy opencv-python-headless edge-tts piper-tts
+
+      - name: Descomprimir el paquete de videos
+        run: unzip -o -q bluvon_videos.zip
+
+      - name: Crear y enviar los videos de manana
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL: ${{ secrets.ELEVENLABS_MODEL }}
+          DIA: ${{ github.event.inputs.dia || 'hoy' }}
+          NUM_DUELO: ${{ github.event.inputs.cantidad_duelo || '5' }}
+          FORMATOS: ${{ github.event.inputs.formatos || 'duelo' }}
+          PRUEBA: "false"
+          FORZAR: "false"
+        run: python bv/diario.py
