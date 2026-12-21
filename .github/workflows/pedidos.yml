@@ -1,0 +1,61 @@
+name: Bluvon pedidos por Telegram
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"     # cada 15 minutos mira si le has pedido un vídeo al bot
+  workflow_dispatch:
+
+concurrency: bluvon-pedidos
+
+permissions:
+  contents: write
+
+jobs:
+  pedidos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Mirar si hay pedidos
+        id: mirar
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: |
+          unzip -o -q bluvon_videos.zip
+          python bv/pedidos.py --mirar
+
+      - name: Programas
+        if: steps.mirar.outputs.hay == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow numpy opencv-python-headless edge-tts
+
+      - name: Hacer y enviar los videos pedidos
+        if: steps.mirar.outputs.hay == '1'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL: ${{ secrets.ELEVENLABS_MODEL }}
+          PRUEBA: "false"
+          FORZAR: "false"
+        run: python bv/pedidos.py
+
+      - name: Guardar que pedidos ya estan hechos
+        if: steps.mirar.outputs.hay == '1'
+        run: |
+          git config user.name "bluvon-bot"
+          git config user.email "bluvon-bot@users.noreply.github.com"
+          for f in pedidos_estado.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Pedidos atendidos"
+          git pull --rebase -q || true
+          git push -q
