@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       formatos:
-        description: "Qué vídeos: duelo (o uno / combi / anime, separados por comas)"
-        default: "duelo"
+        description: "Qué hacer: tanda (muchos vídeos), duelo, series (las 6), duelo,series, una serie (torre, gigantes, juicio, reto, dato, oraculo) o voz"
+        default: "duelo,series"
       cantidad_duelo:
         description: "Cuántos vídeos de Duelo"
         default: "5"
@@ -15,7 +15,7 @@ on:
         description: "Apariencia: rotar (una distinta en cada vídeo) o el nombre de una, p. ej. samurai_sakura"
         default: "rotar"
       dia:
-        description: "Partidos de: hoy o manana"
+        description: "Partidos de: hoy, manana, un día (sabado) o una fecha (26/12)"
         default: "hoy"
 
 concurrency: bluvon-videos
@@ -26,7 +26,7 @@ permissions:
 jobs:
   videos:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
 
@@ -55,7 +55,7 @@ jobs:
           DIA: ${{ github.event.inputs.dia || 'hoy' }}
           NUM_DUELO: ${{ github.event.inputs.cantidad_duelo || '5' }}
           APARIENCIA: ${{ github.event.inputs.apariencia || 'rotar' }}
-          FORMATOS: ${{ github.event.inputs.formatos || 'duelo' }}
+          FORMATOS: ${{ github.event.inputs.formatos || 'duelo,series' }}
           PRUEBA: "false"
           FORZAR: "false"
         run: python bv/diario.py
