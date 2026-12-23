@@ -40,7 +40,8 @@
   "texto": "Sporting CP-Estoril Praia: Gana Sporting CP y +1.5 goles",
   "prob": 0.679,
   "tipo_pick": "pick1",
-  "estado": "pendiente"
+  "estado": "acierto",
+  "marcador": "3-1"
  },
  {
   "fecha": "2026-12-22",
@@ -50,6 +51,7 @@
   "texto": "Braga-Acad. Viseu: Braga o empate + Más de 1.5 goles",
   "prob": 0.639,
   "tipo_pick": "pick2",
-  "estado": "pendiente"
+  "estado": "acierto",
+  "marcador": "3-2"
  }
 ]
